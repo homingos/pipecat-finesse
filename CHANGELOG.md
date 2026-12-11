@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Direct sessions: `use_direct_session=True` mints a voice-scoped realtime session
+  (`POST /realtime/sessions`) and connects straight to the synthesis GPU in the account's region,
+  for lower first-audio latency. The single-use token travels as the second subprotocol, a cold
+  GPU region's `503` is retried on the same session until `connect_by`, a voice change reconnects
+  with a session for the new voice, and every reconnect mints a fresh session. A refused mint
+  reports its HTTP status and error code. Off by default; `api_base` sets the REST base URL.
+
 ## 0.1.1
 
 - README banner and badges, shown on the PyPI page too.

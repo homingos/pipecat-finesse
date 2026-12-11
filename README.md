@@ -86,6 +86,27 @@ Constructor options: `api_key`, `sample_rate`, `idle_flush_ms`
 
 Voice and language apply per turn: a change takes effect from the next turn.
 
+### Direct sessions
+
+With `use_direct_session=True`, the service connects straight to the synthesis GPU in your
+account's region instead of the relayed public stream: one hop fewer, for lower first-audio
+latency on live calls.
+
+```python
+tts = FinesseTTSService(
+    api_key=os.getenv("FINESSE_API_KEY"),
+    use_direct_session=True,
+    settings=FinesseTTSService.Settings(voice="6a996c5457317abcfd297003"),
+)
+```
+
+Each connection mints a short-lived session for the current voice (`POST /realtime/sessions`,
+reserving up to 200,000 characters; unused characters are returned when it ends) and opens the
+socket with its single-use token, so the API key never reaches the GPU. Changing the voice
+reconnects with a session for the new voice, and a session that ends (its time limit or character
+budget) is replaced on the next connection. A GPU region that is starting up (`503`) is retried on
+the same session until its `connect_by`. Turns, interruptions and errors behave as above.
+
 ## Errors and limits
 
 - A refused connection reports the HTTP status and Finesse error code, e.g.
